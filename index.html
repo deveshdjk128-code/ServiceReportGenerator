@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Report Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background-color: #667eea;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .checkbox-group,
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item,
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"],
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checkbox-item label,
+        .radio-item label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background-color: #667eea;
+            color: white;
+            min-width: 150px;
+        }
+
+        .btn-submit:hover {
+            background-color: #5568d3;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background-color: #ecf0f1;
+            color: #333;
+            min-width: 150px;
+        }
+
+        .btn-reset:hover {
+            background-color: #d5dbdb;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Service Report Generator</h1>
+            <p>Create and submit detailed service reports</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <form id="serviceReportForm">
+            <!-- Service Information Section -->
+            <div class="form-section">
+                <div class="section-title">Service Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reportDate">Report Date <span class="required">*</span></label>
+                        <input type="date" id="reportDate" name="reportDate" required>
+                        <div class="help-text">Select the date of the service</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportTime">Report Time <span class="required">*</span></label>
+                        <input type="time" id="reportTime" name="reportTime" required>
+                        <div class="help-text">Select the time of the service</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceType">Service Type <span class="required">*</span></label>
+                        <select id="serviceType" name="serviceType" required>
+                            <option value="">-- Select Service Type --</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="repair">Repair</option>
+                            <option value="installation">Installation</option>
+                            <option value="inspection">Inspection</option>
+                            <option value="consultation">Consultation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Priority Level <span class="required">*</span></label>
+                        <select id="priority" name="priority" required>
+                            <option value="">-- Select Priority --</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Information Section -->
+            <div class="form-section">
+                <div class="section-title">Customer Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customerName">Customer Name <span class="required">*</span></label>
+                        <input type="text" id="customerName" name="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail">Email Address <span class="required">*</span></label>
+                        <input type="email" id="customerEmail" name="customerEmail" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customerPhone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="customerPhone" name="customerPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="company">Company Name</label>
+                        <input type="text" id="company" name="company">
+                    </div>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label for="customerAddress">Service Address <span class="required">*</span></label>
+                    <input type="text" id="customerAddress" name="customerAddress" required>
+                </div>
+            </div>
+
+            <!-- Technician Information Section -->
+            <div class="form-section">
+                <div class="section-title">Technician Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="technicianName">Technician Name <span class="required">*</span></label>
+                        <input type="text" id="technicianName" name="technicianName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeId">Employee ID <span class="required">*</span></label>
+                        <input type="text" id="employeeId" name="employeeId" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" name="department">
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceHours">Service Hours <span class="required">*</span></label>
+                        <input type="number" id="serviceHours" name="serviceHours" step="0.5" min="0" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Details Section -->
+            <div class="form-section">
+                <div class="section-title">Service Details</div>
+                
+                <div class="form-group form-row full">
+                    <label for="workDescription">Work Description <span class="required">*</span></label>
+                    <textarea id="workDescription" name="workDescription" required placeholder="Describe the work performed..."></textarea>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label for="findings">Findings & Observations</label>
+                    <textarea id="findings" name="findings" placeholder="Document any findings or observations..."></textarea>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label>Parts/Materials Used</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="partsStandard" name="parts" value="standard">
+                            <label for="partsStandard">Standard Components</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="partsCustom" name="parts" value="custom">
+                            <label for="partsCustom">Custom Parts</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="partsNone" name="parts" value="none">
+                            <label for="partsNone">No Parts Used</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label for="partsCost">Parts/Materials Cost</label>
+                    <input type="number" id="partsCost" name="partsCost" step="0.01" min="0" placeholder="Enter cost in your currency">
+                </div>
+            </div>
+
+            <!-- Status & Resolution Section -->
+            <div class="form-section">
+                <div class="section-title">Status & Resolution</div>
+                
+                <div class="form-group form-row full">
+                    <label>Service Status <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="statusComplete" name="status" value="complete" required>
+                            <label for="statusComplete">Completed</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="statusPartial" name="status" value="partial">
+                            <label for="statusPartial">Partially Completed</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="statusFollowUp" name="status" value="followup">
+                            <label for="statusFollowUp">Follow-up Required</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="statusCancelled" name="status" value="cancelled">
+                            <label for="statusCancelled">Cancelled</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label for="resolution">Resolution/Recommendations <span class="required">*</span></label>
+                    <textarea id="resolution" name="resolution" required placeholder="Describe the resolution and any recommendations..."></textarea>
+                </div>
+
+                <div class="form-group form-row">
+                    <div class="form-group">
+                        <label for="followUpDate">Follow-up Date (if applicable)</label>
+                        <input type="date" id="followUpDate" name="followUpDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerSignature">Customer Signature Required</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="signatureRequired" name="signatureRequired">
+                                <label for="signatureRequired">Signature obtained from customer</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Notes Section -->
+            <div class="form-section">
+                <div class="section-title">Additional Information</div>
+                
+                <div class="form-group form-row full">
+                    <label for="additionalNotes">Additional Notes</label>
+                    <textarea id="additionalNotes" name="additionalNotes" placeholder="Any additional information or special notes..."></textarea>
+                </div>
+
+                <div class="form-group form-row full">
+                    <label>Customer Satisfaction <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="satisfiedYes" name="satisfaction" value="satisfied" required>
+                            <label for="satisfiedYes">Satisfied</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="satisfiedNo" name="satisfaction" value="unsatisfied">
+                            <label for="satisfiedNo">Unsatisfied</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="satisfiedNeutral" name="satisfaction" value="neutral">
+                            <label for="satisfiedNeutral">Neutral</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="button-group">
+                <button type="submit" class="btn-submit">Generate Report</button>
+                <button type="reset" class="btn-reset">Clear Form</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Set current date as default
+        document.getElementById('reportDate').valueAsDate = new Date();
+
+        // Form submission handler
+        document.getElementById('serviceReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form data
+            const formData = new FormData(this);
+            const reportData = Object.fromEntries(formData);
+
+            // Validate form
+            if (!validateForm(reportData)) {
+                showAlert('Please fill in all required fields correctly.', 'error');
+                return;
+            }
+
+            // Create report object
+            const report = {
+                timestamp: new Date().toISOString(),
+                ...reportData
+            };
+
+            // Log report data (in production, this would be sent to a server)
+            console.log('Service Report Generated:', report);
+
+            // Show success message
+            showAlert('Service report generated successfully! Check console for details.', 'success');
+
+            // Optional: Download as JSON
+            downloadReport(report);
+
+            // Clear form after submission
+            setTimeout(() => {
+                this.reset();
+                document.getElementById('reportDate').valueAsDate = new Date();
+                document.getElementById('alertMessage').style.display = 'none';
+            }, 2000);
+        });
+
+        function validateForm(data) {
+            // Check required fields
+            const requiredFields = [
+                'reportDate', 'reportTime', 'serviceType', 'priority',
+                'customerName', 'customerEmail', 'customerPhone', 'customerAddress',
+                'technicianName', 'employeeId', 'serviceHours',
+                'workDescription', 'resolution', 'status', 'satisfaction'
+            ];
+
+            for (let field of requiredFields) {
+                if (!data[field]) {
+                    return false;
+                }
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.customerEmail)) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function showAlert(message, type) {
+            const alertEl = document.getElementById('alertMessage');
+            alertEl.textContent = message;
+            alertEl.className = `alert ${type}`;
+            alertEl.style.display = 'block';
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    alertEl.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function downloadReport(reportData) {
+            const element = document.createElement('a');
+            const file = new Blob([JSON.stringify(reportData, null, 2)], {type: 'application/json'});
+            element.href = URL.createObjectURL(file);
+            element.download = `service-report-${Date.now()}.json`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+    </script>
+</body>
+</html>
